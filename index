@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>חדר בריחה: מסע אל המחשבה המדינית</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #07070b;
+            --text-main: #e2e8f0;
+            --accent-gold: #d4af37;
+            --accent-gold-hover: #b5952f;
+            --error-red: #ef4444;
+            --success-green: #22c55e;
+            --warning-orange: #f97316;
+            --panel-bg: rgba(18, 19, 25, 0.95);
+            --border-color: #2a2b38;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(50, 45, 30, 0.2) 0%, transparent 60%),
+                linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 900px; position: relative; }
+
+        .screen {
+            display: none; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 50px; box-shadow: 0 25px 50px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(212, 175, 55, 0.1); animation: fadeIn 0.5s ease-out forwards; backdrop-filter: blur(15px);
+        }
+
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2, h3 { font-family: 'Frank Ruhl Libre', serif; color: var(--accent-gold); text-align: center; }
+
+        h1 { font-size: 3rem; line-height: 1.2; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        h2 { font-size: 2.2rem; display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        
+        p { font-size: 1.25rem; line-height: 1.7; margin-bottom: 20px; color: #cbd5e1; }
+
+        .story-text {
+            border-right: 4px solid var(--accent-gold); padding-right: 25px; margin: 20px 0; background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.05)); padding: 25px; border-radius: 4px 0 0 4px;
+        }
+
+        .riddle-box {
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(212, 175, 55, 0.4); padding: 35px 30px; border-radius: 8px; margin-bottom: 30px; text-align: center; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .riddle-box p { margin-bottom: 0; font-weight: 600; color: #fff; font-size: 1.4rem; }
+
+        .input-group { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; align-items: center; }
+
+        input[type="text"] {
+            width: 100%; max-width: 500px; padding: 16px 20px; font-size: 1.3rem; font-family: 'Assistant', sans-serif; background: rgba(0, 0, 0, 0.6); border: 2px solid #475569; color: white; border-radius: 8px; text-align: center; transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.25); }
+
+        button {
+            background: var(--accent-gold); color: #000; border: none; padding: 15px 45px; font-size: 1.3rem; font-weight: 700; font-family: 'Assistant', sans-serif; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        button:hover { background: var(--accent-gold-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); }
+        button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .hint-btn { background: none; border: none; color: #94a3b8; font-size: 1.1rem; margin-top: 5px; cursor: pointer; text-decoration: underline; padding: 5px; font-weight: normal; box-shadow: none; }
+        .hint-btn:hover { color: #fff; transform: none; box-shadow: none; background: transparent; }
+
+        .hint-container { display: none; background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--accent-gold); padding: 20px; border-radius: 8px; margin-top: 15px; color: #fff; text-align: center; width: 100%; max-width: 500px; animation: fadeIn 0.4s ease-out forwards; font-size: 1.2rem; }
+
+        .feedback { margin-top: 10px; min-height: 28px; font-weight: 600; text-align: center; font-size: 1.3rem; opacity: 0; transition: opacity 0.3s ease; }
+        .feedback.error { color: var(--error-red); opacity: 1; }
+        .feedback.warning { color: var(--warning-orange); opacity: 1; }
+        .feedback.success { color: var(--success-green); opacity: 1; }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
+        .success-flash { animation: successFlash 1.5s ease-out; }
+        @keyframes successFlash { 0% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); border-color: var(--border-color); } 20% { box-shadow: 0 0 80px rgba(34, 197, 94, 0.7); border-color: var(--success-green); } 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); border-color: var(--border-color); } }
+
+        /* --- MAP STYLES --- */
+        .map-container { position: relative; padding: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+        .map-container::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 4px; background: #2a2b38; z-index: 0; }
+
+        .map-node { position: relative; z-index: 1; display: flex; align-items: center; gap: 20px; width: 100%; max-width: 420px; padding: 20px; background: rgba(0,0,0,0.6); border: 2px solid #2a2b38; border-radius: 12px; transition: all 0.3s; box-sizing: border-box; }
+        .map-node.left { flex-direction: row-reverse; transform: translateX(-20%); }
+        .map-node.right { transform: translateX(20%); }
+
+        .node-visual { position: relative; width: 75px; height: 75px; border-radius: 50%; flex-shrink: 0; border: 2px solid #333; background: #1a1b24; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .node-visual img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; filter: grayscale(100%) opacity(0.5); transition: all 0.3s ease; }
+        
+        .status-badge { position: absolute; bottom: -5px; right: -5px; width: 28px; height: 28px; border-radius: 50%; background: #1a1b24; display: flex; justify-content: center; align-items: center; font-size: 0.9rem; color: #475569; border: 2px solid #333; transition: all 0.3s ease; }
+
+        .node-info { flex-grow: 1; text-align: right; }
+        .node-info h3 { margin: 0 0 5px 0; font-size: 1.4rem; color: #475569; font-family: 'Assistant', sans-serif; text-align: right;}
+        .node-info p { margin: 0; font-size: 1rem; color: #475569; line-height: 1.3; word-wrap: break-word; }
+
+        .map-node.active { border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.2); cursor: pointer; transform: translateX(0) scale(1.05); background: rgba(212, 175, 55, 0.05); }
+        .map-node.active .node-visual { border-color: var(--accent-gold); box-shadow: 0 0 15px var(--accent-gold); }
+        .map-node.active .node-visual img { filter: grayscale(0%) opacity(1); }
+        .map-node.active .status-badge { background: var(--accent-gold); color: #000; border-color: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold); }
+        .map-node.active .node-info h3 { color: var(--accent-gold); }
+        .map-node.active .node-info p { color: #fff; }
+        .map-node.active:hover { transform: translateX(0) scale(1.08); box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+
+        /* Perfect State (Green) */
+        .map-node.perfect { border-color: var(--success-green); }
+        .map-node.perfect .node-visual { border-color: var(--success-green); }
+        .map-node.perfect .node-visual img { filter: grayscale(0%) opacity(1); }
+        .map-node.perfect .status-badge { background: var(--success-green); color: #000; border-color: var(--success-green); }
+        .map-node.perfect .node-info h3 { color: var(--success-green); }
+
+        /* Partial State (Orange) */
+        .map-node.partial { border-color: var(--warning-orange); }
+        .map-node.partial .node-visual { border-color: var(--warning-orange); }
+        .map-node.partial .node-visual img { filter: grayscale(20%) opacity(0.9); }
+        .map-node.partial .status-badge { background: var(--warning-orange); color: #000; border-color: var(--warning-orange); }
+        .map-node.partial .node-info h3 { color: var(--warning-orange); }
+
+        /* Failed State (Red) */
+        .map-node.failed { border-color: var(--error-red); }
+        .map-node.failed .node-visual { border-color: var(--error-red); }
+        .map-node.failed .node-visual img { filter: grayscale(100%) opacity(0.5); }
+        .map-node.failed .status-badge { background: var(--error-red); color: #fff; border-color: var(--error-red); }
+        .map-node.failed .node-info h3 { color: var(--error-red); text-decoration: line-through; }
+
+        @media (max-width: 600px) {
+            .screen { padding: 30px 15px; } h1 { font-size: 2.2rem; } h2 { font-size: 1.8rem; }
+            .map-container::before { left: auto; right: 45px; transform: none; }
+            .map-node { width: 100%; max-width: 100%; transform: none !important; flex-direction: row !important; padding: 15px; gap: 15px; }
+            .node-visual { width: 55px; height: 55px; margin-left: 5px; }
+            .status-badge { width: 22px; height: 22px; font-size: 0.7rem; }
+            .node-info h3 { font-size: 1.15rem; } .node-info p { font-size: 0.95rem; }
+            .map-node.active:hover { transform: scale(1.02) !important; }
+        }
+
+        /* --- 3 LOCKS PROGRESS UI --- */
+        .locks-container { display: flex; justify-content: center; gap: 30px; margin-bottom: 25px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid #2a2b38; }
+        .lock-indicator { display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.3s; }
+        .lock-indicator i { font-size: 2rem; }
+        .lock-indicator span { font-size: 0.85rem; font-weight: bold; }
+        .lock-pending { color: #475569; }
+        .lock-current { color: var(--accent-gold); transform: scale(1.1); text-shadow: 0 0 10px rgba(212,175,55,0.5); }
+        .lock-pass { color: var(--success-green); }
+        .lock-fail { color: var(--error-red); }
+
+        /* --- MODAL STYLES --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(5px); }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--panel-bg); padding: 40px; border-radius: 12px; border: 2px solid var(--accent-gold); text-align: center; max-width: 500px; width: 90%; transform: translateY(20px); transition: transform 0.3s; }
+        .modal-overlay.show .modal-content { transform: translateY(0); }
+        .modal-content i { font-size: 4rem; margin-bottom: 20px; }
+        .modal-content h3 { font-size: 2rem; margin-bottom: 15px; }
+        .modal-content .correct-ans { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; font-size: 1.4rem; color: var(--accent-gold); margin: 20px 0; font-weight: bold; }
+
+        /* --- CERTIFICATE --- */
+        .certificate { border: 10px solid #2a2b38; padding: 15px; background: var(--bg-color); position: relative; }
+        .certificate-inner { border: 2px dashed var(--accent-gold); padding: 40px; text-align: center; background: linear-gradient(135deg, rgba(20,20,25,1) 0%, rgba(30,30,40,1) 100%); position: relative; z-index: 1; }
+        .cert-bg-icon { position: absolute; font-size: 20rem; color: rgba(212, 175, 55, 0.03); top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 0; pointer-events: none; }
+        .cert-content { position: relative; z-index: 2; }
+        .cert-name { font-size: 3rem; color: #fff; margin: 20px 0; border-bottom: 3px solid var(--accent-gold); display: inline-block; padding: 0 40px 10px; }
+        .cert-list { text-align: right; margin: 30px auto; max-width: 650px; font-size: 1.2rem; line-height: 1.9; }
+        .cert-item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; }
+        .cert-item-text { flex-grow: 1; }
+        .cert-item-icons { display: flex; gap: 8px; direction: ltr; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 20px; }
+        .cert-item-icons i.pass { color: var(--success-green); }
+        .cert-item-icons i.fail { color: var(--error-red); }
+
+        .action-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 35px; flex-wrap: wrap; }
+        .print-btn { background: transparent; border: 2px solid var(--accent-gold); color: var(--accent-gold); margin: 0; box-shadow: none; }
+        .print-btn:hover { background: rgba(212, 175, 55, 0.1); }
+        .restart-btn { background: var(--accent-gold); color: #000; border: 2px solid var(--accent-gold); margin: 0; }
+        .restart-btn:hover { background: var(--accent-gold-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="screen-intro" class="screen active">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <i class="fa-solid fa-landmark-dome" style="font-size: 5rem; color: var(--accent-gold); text-shadow: 0 0 20px rgba(212,175,55,0.4);"></i>
+            </div>
+            <h1>המסע אל המחשבה המדינית</h1>
+            <h2 style="font-size: 1.8rem; color: #cbd5e1; font-family: 'Assistant', sans-serif; font-weight: normal;">חדר בריחה וירטואלי - אחוזת ההוגים</h2>
+            
+            <div class="story-text">
+                <p>ברוכים הבאים למסע בזמן באחוזת הפילוסופים הגדולה.</p>
+                <p>עליכם לעבור דרך 7 חדרים. <strong>בכל חדר ישנם 3 מנעולים שעליכם לפרוץ.</strong> לכל מנעול יש לכם 3 ניסיונות. ענו באמצעות מילה אחת או שתיים בלבד. אם תיכשלו, המנעול ייפרץ בכוח, ותעברו למנעול הבא, אך הדבר ישתקף בתעודת הסיום שלכם. ענו בחכמה!</p>
+            </div>
+            
+            <div class="input-group">
+                <p style="margin-bottom: 5px; font-weight: bold; font-size: 1.2rem;">הזינו את שמכם המלא (יופיע בתעודת הסיום):</p>
+                <input type="text" id="student-name-input" placeholder="לדוגמה: ישראל ישראלי">
+                <div id="name-error" class="feedback"></div>
+                <button type="button" onclick="startGame()">היכנסו לאחוזה <i class="fa-solid fa-door-open"></i></button>
+            </div>
+        </div>
+
+        <div id="screen-map" class="screen">
+            <h2><i class="fa-solid fa-map-location-dot"></i> מפת המסלול</h2>
+            <p style="text-align: center;">לחצו על החדר המואר כדי להיכנס אליו ולפתור את החידות.</p>
+            <div class="map-container" id="map-nodes"></div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <h2 id="room-title" style="margin-bottom: 5px;">חדר 1: ההוגה</h2>
+            <p id="room-location" style="text-align: center; color: var(--accent-gold); margin-bottom: 20px; font-weight: bold;"></p>
+
+            <div class="locks-container" id="locks-progress"></div>
+            
+            <div class="story-text" style="margin-top: 10px;">
+                <p id="room-story">סיפור החדר...</p>
+            </div>
+
+            <div class="riddle-box">
+                <i class="fa-solid fa-lock" style="color: var(--accent-gold); font-size: 1.8rem; margin-bottom: 15px; position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); padding: 5px 15px; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.3);"></i>
+                <p id="room-question">השאלה כאן...</p>
+            </div>
+
+            <div class="input-group" id="input-container">
+                <input type="text" id="answer-input" placeholder="הקלד את תשובתך (מילה או שתיים)..." autocomplete="off">
+                <button type="button" id="submit-btn" onclick="checkAnswer()"><i class="fa-solid fa-key"></i> נסה לפתוח מנעול זה (3 נותרו)</button>
+                <button type="button" class="hint-btn" onclick="showHint()">זקוק לרמז?</button>
+                
+                <div id="hint-box" class="hint-container"></div>
+                <div id="feedback-msg" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="screen-outro" class="screen">
+            <div class="certificate" id="cert-to-download">
+                <div class="certificate-inner">
+                    <i class="fa-solid fa-feather-pointed cert-bg-icon"></i>
+                    <div class="cert-content">
+                        <i class="fa-solid fa-medal" style="font-size: 4.5rem; color: var(--accent-gold); margin-bottom: 25px;"></i>
+                        <h1 style="font-size: 2.8rem;">תעודת סיום מסלול</h1>
+                        <p style="font-size: 1.4rem; margin-bottom: 0;">מוענקת בזאת להוגה הצעיר/ה:</p>
+                        <h2 class="cert-name" id="final-student-name">שם התלמיד</h2>
+                        <p style="font-size: 1.3rem; font-weight: bold; color: var(--accent-gold);">על צליחת אחוזת ההוגים במחשבה מדינית (21 מנעולים)!</p>
+                        <div class="cert-list" id="cert-results"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button type="button" class="print-btn" onclick="downloadCertificate()" id="download-btn"><i class="fa-solid fa-download"></i> הורדת תעודה כתמונה</button>
+                <button type="button" class="restart-btn" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> שחק שוב (לשיפור התוצאה)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="strike-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-triangle-exclamation" style="color: var(--error-red);"></i>
+            <h3 style="color: var(--error-red);">המנעול נפרץ בכוח!</h3>
+            <p>ניצלתם את כל הניסיונות שלכם למנעול זה.</p>
+            <p>התשובה הנכונה הייתה:</p>
+            <div class="correct-ans" id="modal-answer">התשובה</div>
+            <p>הדבר יירשם בתעודה, אך המסע ממשיך למנעול הבא.</p>
+            <button type="button" style="margin: 20px auto 0;" onclick="handleModalAction()" id="modal-btn">המשך <i class="fa-solid fa-arrow-left"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME DATA ---
+        const thinkersData = [
+            {
+                name: "אפלטון", location: "אתונה, יוון העתיקה", icon: "fa-dungeon",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Plato_Silanion_Musei_Capitolini_MC1377.jpg/200px-Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+                story: "הגעתם למערה חשוכה. אפלטון מסביר לכם שבנפש האדם שלושה מרכיבים (תבונה, אומץ ותאווה) וכי המדינה האידיאלית צריכה להיות מחולקת למעמדות בהתאם.",
+                summary: "הבנת השלטון התבוני והמדינה הרצויה.",
+                questions: [
+                    { 
+                        q: "שני המעמדות העליונים חיים בשיתוף מוחלט וחייבים לוותר על שני דברים כדי שהחלטותיהם לא יושפעו מאינטרסים אישיים. על מה הם מוותרים?", 
+                        hint: "מדובר בשני מוסדות: אחד קשור לממון, השני לילדים.", 
+                        correctDisplay: "רכוש ומשפחה", 
+                        validate: (val) => { 
+                            const hasProp = /רכוש|קניין|כסף|ממון/.test(val); 
+                            const hasFam = /משפחה|ילדים|נשים|הורות/.test(val); 
+                            if (hasProp && hasFam) return { ok: true, msg: "נכון מאוד!" }; 
+                            if (hasProp) return { ok: false, msg: "נכון לגבי הממון, אך מה לגבי משפחה/ילדים?" }; 
+                            if (hasFam) return { ok: false, msg: "נכון לגבי הילדים, אך על איזה חומר עליהם לוותר?" }; 
+                            return { ok: false, msg: "תשובה שגויה. נסו שוב." }; 
+                        } 
+                    },
+                    { 
+                        q: "בני אדם מתאחדים ליצור קהילה דרך חלוקת עבודה ושיתוף פעולה. מהו המניע הראשוני לאיחוד זה? צורך...", 
+                        hint: "חשבו על הסיבה הפשוטה ביותר שבגינה אנשים משתפים פעולה למען פרנסתם.", 
+                        correctDisplay: "כלכלי", 
+                        validate: (val) => { 
+                            if (/כלכלי|כלכלה|פרנסה|קיום|בסיסי|פיזי/.test(val)) return { ok: true, msg: "נכון! זהו המניע." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "במשל המערה, הפילוסוף נשלף החוצה ורואה את אור השמש, את המציאות כפי שהיא. למרות שאינו חייב לשוב, לאן הוא חוזר?", 
+                        hint: "הוא לא נשאר בחוץ ליהנות מהאמת לבדו, מהיכן הוא יצא?", 
+                        correctDisplay: "למערה", 
+                        validate: (val) => { 
+                            if (/מערה|לעזור|להציל|חבריו|לשוב/.test(val)) return { ok: true, msg: "נכון! הוא חוזר למערה." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "לאיזה איבר בגוף מקביל החלק התאוותני בנפש?", 
+                        hint: "לא הראש ולא החזה, האיבר שמתחתיהם, הקשור לרעב.", 
+                        correctDisplay: "בטן", 
+                        validate: (val) => { 
+                            if (/בטן|קיבה/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מדוע אפלטון פוסל את הדמוקרטיה כמשטר ראוי? שלטון של איזה קהל זה?", 
+                        hint: "מי מקבל החלטות בדמוקרטיה ביוון, ומה חסר להם לפי אפלטון?", 
+                        correctDisplay: "המון (חסר תבונה)", 
+                        validate: (val) => { 
+                            if (/המון|בורים|חסרי|טיפשים|רוב|עניים/.test(val)) return { ok: true, msg: "נכון! שלטון ההמון." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "בספר החוקים אפלטון מגביל את שלטון הפילוסופים. איזו בעיה מעשית גרמה לו לשנות עמדה? בעיית ה...", 
+                        hint: "איך נדע בוודאות שמי שעומד מולנו הוא באמת פילוסוף?", 
+                        correctDisplay: "זיהוי", 
+                        validate: (val) => { 
+                            if (/זיהוי|לזהות|איתור/.test(val)) return { ok: true, msg: "נכון! בעיית זיהוי הפילוסוף." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "אריסטו", location: "האקרופוליס, יוון העתיקה", icon: "fa-building-columns",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Aristotle_Altemps_Inv8575.jpg/200px-Aristotle_Altemps_Inv8575.jpg",
+                story: "אריסטו ממתין לכם מחוץ למערה. הוא דוגל בגישה ריאליסטית וטוען שלכל דבר יש פוטנציאל ותכלית.",
+                summary: "חקר המשטרים וראיית האדם כ'חיה פוליטית'.",
+                questions: [
+                    { 
+                        q: "לפי אריסטו, לכל משטר טוב יש גרסה מושחתת. כאשר האריסטוקרטיה מידרדרת והטובים ביותר הופכים לשולטים למען כיסם, מהו שם המשטר שנוצר?", 
+                        hint: "שלטון של מעטים שפועלים למען עצמם בלבד. (מתחיל באות א').", 
+                        correctDisplay: "אוליגרכיה", 
+                        validate: (val) => { 
+                            if (/אוליגרכיה|אוליגרכי/.test(val)) return { ok: true, msg: "נכון! המשטר הוא אוליגרכיה." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "אריסטו טוען שהאדם מחפש שותפויות חברתיות. מהי ההגדרה המפורסמת שנתן לאדם, המשלבת יצור חי ומושג מדיני? חיה...", 
+                        hint: "הגדרה ביוונית עתיקה.", 
+                        correctDisplay: "פוליטית (Zoon Politikon)", 
+                        validate: (val) => { 
+                            if (/פוליטי|Zoon|זואון|פוליטיקון/i.test(val)) return { ok: true, msg: "נכון! חיה פוליטית." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "לפי אריסטו, לכל דבר בעולם יש תכלית. גם למדינה יש תכלית עליונה. מהי?", 
+                        hint: "התכלית אינה ביטחון או כוח אלא משהו אנושי יותר, שקשור למימוש האדם. החיים ה...", 
+                        correctDisplay: "החיים הטובים", 
+                        validate: (val) => { 
+                            if (/טובים|אושר|הגשמה|חיים טובים/.test(val)) return { ok: true, msg: "נכון מאוד! החיים הטובים." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מהו המעגל החברתי האמצעי שמחבר בין המשפחה הבסיסית לבין המדינה, לפי אריסטו?", 
+                        hint: "אוסף של משפחות שמתאגדות יחד למקום קטן.", 
+                        correctDisplay: "כפר", 
+                        validate: (val) => { 
+                            if (/כפר|כפרים|הכפר/.test(val)) return { ok: true, msg: "נכון! הכפר." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה ירגיש שליט שאין לו קניין פרטי כלפי המדינה, לפי אריסטו?", 
+                        hint: "ללא דברים משלו כיצד יכול השליט להרגיש שייכות?", 
+                        correctDisplay: "זרות / ניכור", 
+                        validate: (val) => { 
+                            if (/זרות|ניכור|ניתוק|ריחוק|מנוכר|אדישות/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "אריסטו מתאר משטר אידיאלי המשלב בין מלוכה, אריסטוקרטיה ועוד משטר (שלטון הרבים החיובי). מהו?", 
+                        hint: "שם המשטר גזור מהמילה 'פוליטיקה'.", 
+                        correctDisplay: "פוליטיאה", 
+                        validate: (val) => { 
+                            if (/פוליטיאה|פוליטיא|דמוקרטיה/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "מקיאוולי", location: "פירנצה, איטליה (הרנסנס)", icon: "fa-chess-knight",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg/200px-Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg",
+                story: "הגעתם לארמונו של הנסיך. מקיאוולי מייעץ לשליט כיצד לנהל את המדינה תוך הפרדה מוחלטת של הפוליטיקה מהמוסר.",
+                summary: "תכליתיות, יציבות השלטון וה'מידה הטובה'.",
+                questions: [
+                    { 
+                        q: "מקיאוולי כותב ב'הנסיך' שעל השליט לרוב לשמור על בריתות, אך יש מצב שבו עליו לפעול אחרת. מה עליו לעשות לברית?", 
+                        hint: "כאשר הברית עצמה מאיימת על המשך שלטונו. עליו ל____ אותה.", 
+                        correctDisplay: "להפר (לבגוד/לשקר)", 
+                        validate: (val) => { 
+                            if (/להפר|נגד|לשקר|לבגוד|לוותר|בניגוד|לשבור/.test(val)) return { ok: true, msg: "נכון! עליו להפר את הברית." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "המידה הטובה של השליט כוללת אומץ ומיומנות, אך גם תכונה קשה שמאפשרת לו לפגוע כשנדרש. איזה חוסר?", 
+                        hint: "ההיפך מחמלה. חוסר...", 
+                        correctDisplay: "רחמים (או כוחניות)", 
+                        validate: (val) => { 
+                            if (/רחמים|כוחניות|אכזריות|רע|תקיפות|קשיחות|חמלה|כוח/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מקיאוולי מדגיש שגם שליט מוכשר זקוק לגורם נוסף שאינו תלוי בו לחלוטין. מהו?", 
+                        hint: "שלוש אותיות. גורם חיצוני שאי אפשר לשלוט בו.", 
+                        correctDisplay: "מזל (פורטונה)", 
+                        validate: (val) => { 
+                            if (/מזל|גורל|פורטונה|fortuna/i.test(val)) return { ok: true, msg: "נכון! השליט זקוק למזל." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מהו המאפיין המדעי השני שמקיאוולי הביא למחקר המדיני, לצד אובייקטיביות?", 
+                        hint: "גישה המתבססת על עובדות ואירועים מהמציאות.", 
+                        correctDisplay: "אמפיריות", 
+                        validate: (val) => { 
+                            if (/אמפירי|עובדות|מציאות|ניסיון/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה מגדיר את המידה הטובה של האזרח הרגיל ב'עיונים'? דאגה שחורגת מהאינטרס האישי הנקראת...", 
+                        hint: "לא אומץ כמו השליט, אלא משהו שמגלה אחריות לציבור. ערבות...", 
+                        correctDisplay: "אכפתיות / ערבות הדדית", 
+                        validate: (val) => { 
+                            if (/אכפת|מעורבות|ערבות|ציבור|הדדית/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה מקיאוולי דורש בנוגע לצבא ברפובליקה הבריאה? איזה סוג צבא?", 
+                        hint: "הוא לא סומך על שכירי חרב, מי צריך להגן על המדינה?", 
+                        correctDisplay: "צבא אזרחי", 
+                        validate: (val) => { 
+                            if (/אזרחי|עממי|אזרחים|חיילים/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "תומאס הובס", location: "לונדון, אנגליה (המאה ה-17)", icon: "fa-khanda",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Thomas_Hobbes_%28portrait%29.jpg/200px-Thomas_Hobbes_%28portrait%29.jpg",
+                story: "הובס מתאר את 'המצב הטבעי' – המצב בו בני האדם חיו לפני הקמת המדינה, בו לאדם יש חירות מוחלטת אך אין לו ביטחון.",
+                summary: "יציאה ממצב הטבע לאמנה חברתית לשם ביטחון.",
+                questions: [
+                    { 
+                        q: "הובס מתאר את 'מצב הטבע' כמצב שבו אין ביטחון, התפתחות ועתיד, עימות בו כל אדם הוא איום. מלחמת ה...", 
+                        hint: "ביטוי בן שלוש/ארבע מילים המתאר כאוס מתמיד.", 
+                        correctDisplay: "מלחמת הכל בכל", 
+                        validate: (val) => { 
+                            if (/מלחמת|הכל בכל|כולם בכולם|נלחמים בכולם|הכול בכול/.test(val)) return { ok: true, msg: "נכון! מלחמת הכל בכל." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "הובס בחר כסמל לריבון בעל הכוח המוחלט שם של חיה אגדתית ועצומה מהתנ\"ך. מהי?", 
+                        hint: "מפלצת ים שאיש אינו יכול להתמודד מולה לבדו.", 
+                        correctDisplay: "לוויתן", 
+                        validate: (val) => { 
+                            if (/לויתן|לוויתן|ליויתן/.test(val)) return { ok: true, msg: "נכון! הלוויתן." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "הובס טוען שהאזרח מסר לשליט כמעט את כל זכויותיו. באיזה מצב יחיד מותר לאזרח למרוד? סכנה ל...", 
+                        hint: "תכלית המדינה היא שמירה על ביטחוננו הפיזי.", 
+                        correctDisplay: "חיים", 
+                        validate: (val) => { 
+                            if (/חיים|חייו|מוות|סכנה|איום|קיום|פיזי/.test(val)) return { ok: true, msg: "נכון! סכנה לחיים." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מדוע הובס מעדיף שלטון יחיד על פני שלטון של קבוצה? כדי למנוע מאבקי כוח ו...", 
+                        hint: "בני אדם שווים זה לזה. מה יקרה כשכמה שווים ישלטו יחד?", 
+                        correctDisplay: "מריבות (אנרכיה)", 
+                        validate: (val) => { 
+                            if (/אנרכיה|מריבות|מאבקי|סכסוך|מלחמה|כאוס|דם/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "האמנה החברתית של הובס נכרתת רק בין צד אחד לבין עצמו (השליט אינו צד בחוזה). מי הצדדים בחוזה? ה...", 
+                        hint: "מי מחליט לוותר על החירות שלו לטובת הביטחון?", 
+                        correctDisplay: "אזרחים (הפרטים)", 
+                        validate: (val) => { 
+                            if (/אזרחים|פרטים|ביניהם|אדם|נתינים|אנשים/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה היה מקור סמכותו של המלך בימי הביניים לפני הובס?", 
+                        hint: "מי העניק למלך את הזכות לשלוט אז?", 
+                        correctDisplay: "האל / הכנסייה", 
+                        validate: (val) => { 
+                            if (/אל|אלוהים|כנסייה|אפיפיור|דת|שמיים/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "ג'ון לוק", location: "אנגליה (סוף המאה ה-17)", icon: "fa-scale-balanced",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/John_Locke.jpg/200px-John_Locke.jpg",
+                story: "לוק מציג תמונה אופטימית של מצב הטבע. המדינה מוקמת רק כגוף מוסכם כדי להגן על זכויות במקרה הצורך.",
+                summary: "שמירה על זכויות טבעיות והפרדת רשויות.",
+                questions: [
+                    { 
+                        q: "לוק טען שלאדם שלוש זכויות טבעיות שאף מדינה אינה רשאית לפגוע בהן: חיים, חירות ו...", 
+                        hint: "אם השקעת עבודה, פרי עמלך שייך לך. (ק' או ר')", 
+                        correctDisplay: "קניין (או רכוש)", 
+                        validate: (val) => { 
+                            if (/קניין|רכוש|נכסים/.test(val)) return { ok: true, msg: "נכון! הזכות לקניין." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "כדי למנוע מהשלטון להפוך לעריץ, לוק מציע לפצל את הכוח. כיצד נקרא העיקרון? הפרדת...", 
+                        hint: "עיקרון שמטרתו למנוע ריכוז כוח.", 
+                        correctDisplay: "רשויות", 
+                        validate: (val) => { 
+                            if (/רשויות|כוחות|הפרדת|פיצול|חלוקת/.test(val)) return { ok: true, msg: "נכון! הפרדת רשויות." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "לוק מתאר את המדינה באמצעות דימוי של בעל מקצוע שתפקידו רק להגן עלינו. מהו הדימוי? שומר...", 
+                        hint: "אדם הממלא תפקיד כשאנחנו ישנים ולא יכולים להגן על עצמנו.", 
+                        correctDisplay: "לילה", 
+                        validate: (val) => { 
+                            if (/שומר|לילה/.test(val)) return { ok: true, msg: "נכון! שומר לילה." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה מהווה עילת מרד שלישית לפי לוק, מעבר לפגיעה בחיים ובחירות? פגיעה ב...", 
+                        hint: "אחת משלוש הזכויות הטבעיות.", 
+                        correctDisplay: "קניין / רכוש", 
+                        validate: (val) => { 
+                            if (/קניין|רכוש|כסף/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "כיצד לוק מתאר את האדם במצב הטבעי, בניגוד גמור להובס שראה מלחמה? שוחר...", 
+                        hint: "האדם הוא מוסרי וחי ב...", 
+                        correctDisplay: "שלום / ידידותי", 
+                        validate: (val) => { 
+                            if (/שלום|שלווה|ידידות|מוסרי|רציונלי|סדר|טוב/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מדוע לוק טוען שלא ניתן להכריח אדם להאמין בדת? כי אמונה היא דבר...", 
+                        hint: "אפשר לכפות מעשים, אבל אמונה נותרת בלב.", 
+                        correctDisplay: "פנימי (אישי)", 
+                        validate: (val) => { 
+                            if (/פנימי|אישי|שקר|כפייה|לכפות|לב/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "ז'אן-ז'אק רוסו", location: "ז'נבה / פריז (המאה ה-18)", icon: "fa-people-group",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Jean-Jacques_Rousseau_%28painted_portrait%29.jpg/200px-Jean-Jacques_Rousseau_%28painted_portrait%29.jpg",
+                story: "רוסו מציע אמנה חברתית חדשה בה האדם נשאר חופשי, כיוון שהוא כפוף לחוקים שהוא עצמו מחוקק במסגרת העם.",
+                summary: "ביטוי 'הרצון הכללי' ודמוקרטיה ישירה.",
+                questions: [
+                    { 
+                        q: "רוסו מבחין בין הרצון האגואיסטי של כל אזרח לבין הרצון שאמור להיות המקור הלגיטימי לחוקים במדינה. כיצד קרא לו? הרצון ה...", 
+                        hint: "רק מה שרציונלי ומשותף לכולם, ממוקד בטובת הקהילה.", 
+                        correctDisplay: "כללי", 
+                        validate: (val) => { 
+                            if (/כללי|כולל|משותף|ציבורי/.test(val)) return { ok: true, msg: "נכון! הרצון הכללי." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "אחת הציטטות המפורסמות של רוסו: האדם נולד חופשי, ובכל מקום הוא נתון ב...", 
+                        hint: "מה שכובל אסירים ועבדים.", 
+                        correctDisplay: "כבלים (שלשלאות)", 
+                        validate: (val) => { 
+                            if (/כבלים|שלשלאות|זיקים|אזיקים|כבל|שרשר/.test(val)) return { ok: true, msg: "נכון! נתון בכבלים." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "רוסו מעדיף משטר שבו העם מחוקק ומחליט בעצמו, ללא מתווכים. איזה סוג דמוקרטיה זו? דמוקרטיה...", 
+                        hint: "ללא נציגים.", 
+                        correctDisplay: "ישירה", 
+                        validate: (val) => { 
+                            if (/ישיר/.test(val)) return { ok: true, msg: "נכון! דמוקרטיה ישירה." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה ההבדל המרכזי בין 'רצון הכלל' ל'רצון הכללי' אצל רוסו? רצון הכלל מורכב מרצונות...", 
+                        hint: "האחד כולל גם רצונות סותרים ואנוכיים.", 
+                        correctDisplay: "אגואיסטים (פרטיים)", 
+                        validate: (val) => { 
+                            if (/אגואיסט|אגואיזם|פרטיות|אינטרס|פרטי|אישי|סכום/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה משחית את האדם הטוב מטבעו, לפי רוסו? ה...", 
+                        hint: "מה שנוצר כשבני אדם חיים יחד לאורך זמן.", 
+                        correctDisplay: "חברה (הציביליזציה)", 
+                        validate: (val) => { 
+                            if (/חברה|ציביליזציה|תרבות|מדינה/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "רוסו טוען שחירות אמיתית אינה לעשות ככל העולה על רוחך, אלא לפעול על פי ה...", 
+                        hint: "באופן רציונלי והגיוני.", 
+                        correctDisplay: "רציונל (תבונה / היגיון)", 
+                        validate: (val) => { 
+                            if (/רציונל|תבונה|הגיון|שכל/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            },
+            {
+                name: "גאורג הגל", location: "פרוסיה (המאה ה-19)", icon: "fa-book-journal-whills",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Hegel_portrait_by_Schlesinger_1831.jpg/200px-Hegel_portrait_by_Schlesinger_1831.jpg",
+                story: "הגעתם לחדר האחרון. הגל מסביר כי ההיסטוריה מתקדמת בצורה 'דיאלקטית' והמדינה היא ביטוי הרוח והחירות.",
+                summary: "התפתחות דיאלקטית ורוח הזמן.",
+                questions: [
+                    { 
+                        q: "הגל טוען שההיסטוריה מתפתחת דרך עימות בין תזה לאנטי תזה. מהו השלב השלישי המשלב אותן?", 
+                        hint: "מיזוג ושילוב של שני הניגודים לכלל דבר חדש.", 
+                        correctDisplay: "סינתזה", 
+                        validate: (val) => { 
+                            if (/סינתזה|סיתנזה|סינטזה|synthesis|שילוב|מיזוג|סינתסיס/i.test(val)) return { ok: true, msg: "נכון! הסינתזה." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "הגל מתאר תחום אמצעי בין המשפחה למדינה, בו בני אדם פועלים באגואיסטיות לצרכי מסחר. מה שמו? החברה ה...", 
+                        hint: "עולם הכלכלה, השוק והסחר.", 
+                        correctDisplay: "אזרחית", 
+                        validate: (val) => { 
+                            if (/אזרחית|אזרחי|הכלכלית/.test(val)) return { ok: true, msg: "נכון! החברה האזרחית." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מהו הכוח הבלתי נראה המקדם ומפתח את העולם לפי הגל? רוח ה...", 
+                        hint: "מושג גרמני מפורסם (Zeitgeist).", 
+                        correctDisplay: "זמן (צייטגייסט)", 
+                        validate: (val) => { 
+                            if (/זמן|צייטגייסט|zeitgeist|תקופה|עם|דור/i.test(val)) return { ok: true, msg: "נכון! רוח הזמן." }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה מאפיין את התקופה ההיסטורית הראשונה לפי הגל (העולם המזרחי)? מי האדם היחיד שהיה חופשי?", 
+                        hint: "בכל הממלכה, רק אדם אחד נחשב לבעל זכויות.", 
+                        correctDisplay: "מלך (או שליט / עריץ)", 
+                        validate: (val) => { 
+                            if (/מלך|יחיד|אחד|עריץ|שליט|קיסר/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מדוע דווקא במדינה האדם ממש חופשי לפי הגל? כי ההשתתפות בה נעשית מתוך...", 
+                        hint: "לעומת משפחה אליה נולדים, המדינה מבוססת על משהו שבלב.", 
+                        correctDisplay: "בחירה (רצון חופשי)", 
+                        validate: (val) => { 
+                            if (/בחירה|רצון|חופש/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    },
+                    { 
+                        q: "מה הגשימה פרוסיה בימי הגל שלא הושג קודם לכן? מה ניתן לכלל בני האדם?", 
+                        hint: "לא הושג בשום תקופה אחרת: שוויון מוחלט בתחום מסוים.", 
+                        correctDisplay: "חירות (זכויות לכולם)", 
+                        validate: (val) => { 
+                            if (/זכויות|חירות|אוניברסלי|שוויון|לכולם|הכל|כולם|לחופש/.test(val)) return { ok: true, msg: "נכון!" }; 
+                            return { ok: false, msg: "תשובה שגויה." }; 
+                        } 
+                    }
+                ]
+            }
+        ];
+
+        // --- GAME STATE ---
+        let studentName = "";
+        let currentRoomIndex = 0;
+        let currentQuestionIndex = 0;
+        let roomStatus = new Array(7).fill('locked'); 
+        let gameResults = new Array(7).fill().map(() => [null, null, null]); 
+        let gameQuestions = []; 
+        let usedQuestions = new Array(7).fill().map(() => []);
+        let attemptsLeft = 3;
+        let isProcessing = false;
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        // --- CORE LOGIC ---
+        function startGame(isRestart = false) {
+            if (!isRestart) {
+                const nameInput = document.getElementById('student-name-input').value.trim();
+                if (!nameInput) {
+                    document.getElementById('name-error').textContent = "אנא הזן את שמך כדי להתחיל.";
+                    document.getElementById('name-error').className = "feedback error";
+                    return;
+                }
+                studentName = nameInput;
+                document.getElementById('final-student-name').textContent = studentName;
+                usedQuestions = new Array(7).fill().map(() => []);
+            }
+            
+            gameResults = new Array(7).fill().map(() => [null, null, null]);
+            roomStatus = new Array(7).fill('locked');
+            roomStatus[0] = 'active';
+
+            gameQuestions = thinkersData.map((t, roomIdx) => {
+                let availableQs = t.questions.filter((q, qIdx) => !usedQuestions[roomIdx].includes(qIdx));
+                
+                // If not enough unused questions left, reset memory for this room
+                if (availableQs.length < 3) {
+                    usedQuestions[roomIdx] = [];
+                    availableQs = [...t.questions];
+                }
+
+                shuffleArray(availableQs);
+                let selectedQs = availableQs.slice(0, 3);
+
+                // Mark these as used for next runs
+                selectedQs.forEach(sq => {
+                    let originalIndex = t.questions.indexOf(sq);
+                    usedQuestions[roomIdx].push(originalIndex);
+                });
+
+                return selectedQs;
+            });
+
+            currentRoomIndex = 0;
+            currentQuestionIndex = 0;
+            showScreen('screen-map');
+            renderMap();
+        }
+
+        function renderMap() {
+            const mapContainer = document.getElementById('map-nodes');
+            mapContainer.innerHTML = '';
+
+            thinkersData.forEach((thinker, i) => {
+                const status = roomStatus[i];
+                const node = document.createElement('div');
+                node.className = `map-node ${i % 2 === 0 ? 'left' : 'right'}`;
+                
+                let iconClass = 'fa-solid fa-lock';
+                let statusText = "החדר נעול";
+                
+                if (status === 'active') {
+                    node.classList.add('active');
+                    iconClass = `fa-solid fa-door-open`;
+                    statusText = "לחצו לכניסה";
+                    node.onclick = () => loadRoom(i);
+                } else if (status === 'completed') {
+                    // Check performance to set color class
+                    const passes = gameResults[i].filter(r => r === 'pass').length;
+                    if (passes === 3) {
+                        node.classList.add('perfect');
+                        iconClass = `fa-solid fa-check-double`;
+                        statusText = "נפתר בהצטיינות";
+                    } else if (passes > 0) {
+                        node.classList.add('partial');
+                        iconClass = `fa-solid fa-check`;
+                        statusText = "נפתר חלקית";
+                    } else {
+                        node.classList.add('failed');
+                        iconClass = `fa-solid fa-xmark`;
+                        statusText = "נפרץ (נכשל)";
+                    }
+                } else {
+                    node.classList.add('locked');
+                }
+
+                node.innerHTML = `
+                    <div class="node-visual">
+                        <img src="${thinker.image}" alt="${thinker.name}">
+                        <div class="status-badge"><i class="${iconClass}"></i></div>
+                    </div>
+                    <div class="node-info">
+                        <h3>חדר ${i+1}: ${thinker.name}</h3>
+                        <p>${statusText}</p>
+                    </div>
+                `;
+                mapContainer.appendChild(node);
+            });
+        }
+
+        function loadRoom(index) {
+            currentRoomIndex = index;
+            currentQuestionIndex = 0;
+            attemptsLeft = 3;
+            isProcessing = false;
+            renderRoomUI();
+            showScreen('screen-game');
+        }
+
+        function renderRoomUI() {
+            const thinker = thinkersData[currentRoomIndex];
+            const activeQuestion = gameQuestions[currentRoomIndex][currentQuestionIndex];
+            
+            document.getElementById('room-title').textContent = `חדר ${currentRoomIndex + 1}: ${thinker.name}`;
+            document.getElementById('room-location').textContent = thinker.location;
+            
+            const storyEl = document.getElementById('room-story');
+            if (currentQuestionIndex === 0) {
+                storyEl.textContent = thinker.story;
+                storyEl.parentElement.style.display = 'block';
+            } else {
+                storyEl.parentElement.style.display = 'none';
+            }
+
+            document.getElementById('room-question').textContent = `"${activeQuestion.q}"`;
+            
+            const locksContainer = document.getElementById('locks-progress');
+            locksContainer.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                let stateClass = "lock-pending";
+                let iconClass = "fa-lock";
+                if(i < currentQuestionIndex) {
+                    if(gameResults[currentRoomIndex][i] === 'pass') { stateClass = "lock-pass"; iconClass = "fa-lock-open"; }
+                    else { stateClass = "lock-fail"; iconClass = "fa-lock"; }
+                } else if (i === currentQuestionIndex) {
+                    stateClass = "lock-current";
+                }
+                locksContainer.innerHTML += `
+                    <div class="lock-indicator ${stateClass}">
+                        <i class="fa-solid ${iconClass}"></i>
+                        <span>מנעול ${i+1}/3</span>
+                    </div>
+                `;
+            }
+
+            const inputField = document.getElementById('answer-input');
+            inputField.value = '';
+            inputField.disabled = false;
+            inputField.focus();
+            
+            document.getElementById('hint-box').style.display = 'none';
+            document.getElementById('hint-box').textContent = "💡 רמז: " + activeQuestion.hint;
+            document.getElementById('feedback-msg').textContent = '';
+            
+            updateSubmitButton(false);
+        }
+
+        function updateSubmitButton(disable) {
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = `<i class="fa-solid fa-key"></i> נסה לפתוח (נותרו ${attemptsLeft})`;
+            btn.disabled = disable;
+        }
+
+        function checkAnswer() {
+            if (isProcessing) return;
+
+            const val = document.getElementById('answer-input').value.trim();
+            const feedbackMsg = document.getElementById('feedback-msg');
+            const inputContainer = document.getElementById('input-container');
+            const activeQuestion = gameQuestions[currentRoomIndex][currentQuestionIndex];
+            
+            if (!val) {
+                inputContainer.classList.remove('shake'); void inputContainer.offsetWidth; inputContainer.classList.add('shake');
+                feedbackMsg.textContent = 'אנא הקלד תשובה.';
+                feedbackMsg.className = 'feedback error';
+                return;
+            }
+
+            const result = activeQuestion.validate(val);
+
+            if (result.ok) {
+                isProcessing = true;
+                gameResults[currentRoomIndex][currentQuestionIndex] = 'pass';
+                feedbackMsg.innerHTML = `<i class="fa-solid fa-unlock-keyhole"></i> ${result.msg}`;
+                feedbackMsg.className = 'feedback success';
+                document.getElementById('screen-game').classList.add('success-flash');
+                
+                document.getElementById('answer-input').disabled = true;
+                updateSubmitButton(true);
+                
+                setTimeout(() => {
+                    isProcessing = false;
+                    nextStep();
+                }, 1500);
+            } else {
+                attemptsLeft--;
+                inputContainer.classList.remove('shake'); void inputContainer.offsetWidth; inputContainer.classList.add('shake');
+                
+                if (attemptsLeft > 0) {
+                    updateSubmitButton(false);
+                    feedbackMsg.textContent = result.msg;
+                    feedbackMsg.className = 'feedback error';
+                } else {
+                    isProcessing = true;
+                    document.getElementById('answer-input').disabled = true;
+                    updateSubmitButton(true);
+                    gameResults[currentRoomIndex][currentQuestionIndex] = 'fail';
+                    showModal(activeQuestion.correctDisplay);
+                }
+            }
+        }
+
+        function showModal(correctAnswer) {
+            const modal = document.getElementById('strike-modal');
+            document.getElementById('modal-answer').textContent = correctAnswer;
+            modal.classList.add('show');
+            document.getElementById('modal-btn').focus();
+        }
+
+        function handleModalAction() {
+            document.getElementById('strike-modal').classList.remove('show');
+            isProcessing = false;
+            nextStep();
+        }
+
+        function nextStep() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < 3) {
+                attemptsLeft = 3;
+                renderRoomUI();
+            } else {
+                roomStatus[currentRoomIndex] = 'completed';
+                if (currentRoomIndex < thinkersData.length - 1) {
+                    roomStatus[currentRoomIndex + 1] = 'active';
+                    showScreen('screen-map');
+                    renderMap();
+                } else {
+                    generateCertificate();
+                    showScreen('screen-outro');
+                }
+            }
+        }
+
+        function showHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.style.display = 'block';
+            hintBox.style.animation = 'none'; void hintBox.offsetWidth; hintBox.style.animation = 'fadeIn 0.5s ease-out forwards';
+        }
+
+        function generateCertificate() {
+            const certList = document.getElementById('cert-results');
+            certList.innerHTML = '';
+            
+            thinkersData.forEach((thinker, i) => {
+                let iconsHtml = '';
+                gameResults[i].forEach(res => {
+                    if(res === 'pass') iconsHtml += '<i class="fa-solid fa-check pass"></i>';
+                    else iconsHtml += '<i class="fa-solid fa-xmark fail"></i>';
+                });
+
+                certList.innerHTML += `
+                    <div class="cert-item">
+                        <div class="cert-item-text"><strong>${thinker.name}:</strong> ${thinker.summary}</div>
+                        <div class="cert-item-icons">${iconsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function restartGame() { startGame(true); }
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function downloadCertificate() {
+            const certElement = document.getElementById('cert-to-download');
+            const btn = document.getElementById('download-btn');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> מכין הורדה...';
+            btn.disabled = true;
+
+            html2canvas(certElement, {
+                backgroundColor: '#07070b', 
+                scale: 2 
+            }).then(canvas => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.9);
+                const link = document.createElement('a');
+                const safeName = studentName.replace(/\s+/g, '_');
+                link.download = `תעודת_סיום_${safeName}.jpg`;
+                link.href = imgData;
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }).catch(err => {
+                console.error("שגיאה ביצירת התמונה: ", err);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                alert('אירעה שגיאה בהורדת התמונה. אנא השתמשו בצילום מסך רגיל בטלפון או במחשב.');
+            });
+        }
+
+        document.getElementById('answer-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); if (!this.disabled && !isProcessing) checkAnswer(); }
+        });
+        document.getElementById('student-name-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); startGame(); }
+        });
+    </script>
+</body>
+</html>
